@@ -32,10 +32,9 @@ func getAnalysis(httpClient *http.Client, appsBaseURL *url.URL, requestingUser s
 
 	response, err := httpClient.Get(reqURL.String())
 	if err != nil {
-		response.Body.Close()
 		return nil, err
 	}
-	defer response.Body.Close()
+	defer func() { _ = response.Body.Close() }()
 
 	if response.StatusCode < 200 || response.StatusCode >= 400 {
 		return nil, fmt.Errorf("status code from '%s' was %d", reqURL.String(), response.StatusCode)
@@ -64,10 +63,9 @@ func getAnalysisIDByExternalID(httpClient *http.Client, appsBaseURL *url.URL, re
 
 	response, err := httpClient.Get(reqURL.String())
 	if err != nil {
-		response.Body.Close()
 		return "", err
 	}
-	defer response.Body.Close()
+	defer func() { _ = response.Body.Close() }()
 
 	body, err := io.ReadAll(response.Body)
 	if err != nil {
@@ -91,6 +89,7 @@ func getAnalysisIDByExternalID(httpClient *http.Client, appsBaseURL *url.URL, re
 	return resp.Analyses[0].Id, nil
 }
 
+//nolint:staticcheck // EncodedConn retirement is a planned follow-up to the protobuf removal
 func lookupUsername(ctx context.Context, conn *nats.EncodedConn, subject string, userID string) (string, error) {
 	var (
 		err      error

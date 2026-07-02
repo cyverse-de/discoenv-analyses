@@ -11,6 +11,7 @@ import (
 	"github.com/nats-io/nats.go"
 )
 
+//nolint:staticcheck // EncodedConn retirement is a planned follow-up to the protobuf removal
 func getHandler(conn *nats.EncodedConn, httpClient *http.Client, appsBaseURL *url.URL, usersSubject string) nats.Handler {
 	return func(subject, reply string, request *analysis.AnalysisRecordLookupRequest) {
 		var (

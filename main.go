@@ -99,11 +99,13 @@ func main() {
 		log.Fatal(err)
 	}
 
+	//nolint:staticcheck // EncodedConn retirement is a planned follow-up to the protobuf removal
 	conn, err := nats.NewEncodedConn(nc, nats.JSON_ENCODER)
 	if err != nil {
 		log.Fatal(err)
 	}
 
+	//nolint:staticcheck // EncodedConn retirement is a planned follow-up to the protobuf removal
 	if _, err = conn.QueueSubscribe(*natsSubject, *natsQueue, getHandler(conn, &httpClient, appsBaseURL, *usersSubject)); err != nil {
 		log.Fatal(err)
 	}
