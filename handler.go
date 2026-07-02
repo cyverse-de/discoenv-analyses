@@ -49,6 +49,28 @@ func getHandler(conn *nats.EncodedConn, httpClient *http.Client, appsBaseURL *ur
 			return
 		}
 
+		// The old protojson decoder rejected requests setting more than one
+		// oneof member; re-establish that exclusivity for the flattened fields.
+		idsSet := 0
+		for _, id := range []*string{request.AnalysisId, request.ExternalId, request.UserId, request.Username} {
+			if id != nil {
+				idsSet++
+			}
+		}
+		if idsSet > 1 {
+			analysisList.Error = gotelnats.InitServiceError(
+				ctx,
+				errors.New("only one of analysisId, externalId, userId, and username may be set"),
+				&gotelnats.ErrorOptions{
+					ErrorCode: svcerror.ErrorCode_BAD_REQUEST,
+				},
+			)
+			if err = gotelnats.PublishResponse(ctx, conn, reply, &analysisList); err != nil {
+				log.Error(err)
+			}
+			return
+		}
+
 		switch {
 		case request.AnalysisId != nil:
 			analysisID = request.GetAnalysisId()

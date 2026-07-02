@@ -57,9 +57,10 @@ func main() {
 	defer shutdown()
 
 	// Use this client instead of the default client from the http package.
-	httpClient := http.Client{Transport: otelhttp.NewTransport(http.DefaultTransport)}
-
-	// Register the encoder that will decode the incoming protocol buffers messages.
+	httpClient := http.Client{
+		Timeout:   30 * time.Second,
+		Transport: otelhttp.NewTransport(http.DefaultTransport),
+	}
 
 	config, err = configurate.Init(*configPath)
 	if err != nil {
@@ -98,7 +99,6 @@ func main() {
 		log.Fatal(err)
 	}
 
-	// Ensure that the messages are automatically decoded from protobuf JSON
 	conn, err := nats.NewEncodedConn(nc, nats.JSON_ENCODER)
 	if err != nil {
 		log.Fatal(err)
