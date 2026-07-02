@@ -14,7 +14,6 @@ import (
 	"github.com/cyverse-de/configurate"
 	"github.com/cyverse-de/go-mod/logging"
 	"github.com/cyverse-de/go-mod/otelutils"
-	"github.com/cyverse-de/go-mod/protobufjson"
 	"github.com/nats-io/nats.go"
 	"github.com/sirupsen/logrus"
 	"github.com/spf13/viper"
@@ -61,7 +60,6 @@ func main() {
 	httpClient := http.Client{Transport: otelhttp.NewTransport(http.DefaultTransport)}
 
 	// Register the encoder that will decode the incoming protocol buffers messages.
-	nats.RegisterEncoder("protojson", &protobufjson.Codec{})
 
 	config, err = configurate.Init(*configPath)
 	if err != nil {
@@ -101,7 +99,7 @@ func main() {
 	}
 
 	// Ensure that the messages are automatically decoded from protobuf JSON
-	conn, err := nats.NewEncodedConn(nc, "protojson")
+	conn, err := nats.NewEncodedConn(nc, nats.JSON_ENCODER)
 	if err != nil {
 		log.Fatal(err)
 	}

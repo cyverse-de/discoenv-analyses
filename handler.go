@@ -49,8 +49,8 @@ func getHandler(conn *nats.EncodedConn, httpClient *http.Client, appsBaseURL *ur
 			return
 		}
 
-		switch request.LookupIds.(type) {
-		case *analysis.AnalysisRecordLookupRequest_AnalysisId:
+		switch {
+		case request.AnalysisId != nil:
 			analysisID = request.GetAnalysisId()
 
 			filter = []map[string]string{
@@ -60,7 +60,7 @@ func getHandler(conn *nats.EncodedConn, httpClient *http.Client, appsBaseURL *ur
 				},
 			}
 
-		case *analysis.AnalysisRecordLookupRequest_ExternalId:
+		case request.ExternalId != nil:
 			// Hits the /admin/analyses/by-external-id/{external-id} endpoint,
 			// grabs the analysis ID, and then calls the analysis id endpoint.
 			// This is done so that any permissions logic in the analysis id
@@ -90,7 +90,7 @@ func getHandler(conn *nats.EncodedConn, httpClient *http.Client, appsBaseURL *ur
 				},
 			}
 
-		case *analysis.AnalysisRecordLookupRequest_UserId:
+		case request.UserId != nil:
 			// Hits the discoenv-users service to get the username and then
 			// filters with that.
 			username, err := lookupUsername(ctx, conn, usersSubject, request.GetUserId())
@@ -109,7 +109,7 @@ func getHandler(conn *nats.EncodedConn, httpClient *http.Client, appsBaseURL *ur
 				},
 			}
 
-		case *analysis.AnalysisRecordLookupRequest_Username:
+		case request.Username != nil:
 			// Hits the /analyses endpoint and filters by username. filter needs to be [{"field":"username", "value":"<username>"}]
 			username := request.GetUsername()
 

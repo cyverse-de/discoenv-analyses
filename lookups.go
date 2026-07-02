@@ -95,17 +95,15 @@ func lookupUsername(ctx context.Context, conn *nats.EncodedConn, subject string,
 	var (
 		err      error
 		request  *pbuser.UserLookupRequest
-		expected *pbuser.User
+		expected *pbuser.LookupResponse
 	)
 	request = &pbuser.UserLookupRequest{
-		LookupIds: &pbuser.UserLookupRequest_UserId{
-			UserId: userID,
-		},
+		UserId: &userID,
 	}
 
-	expected = &pbuser.User{}
+	expected = &pbuser.LookupResponse{}
 
-	if err = gotelnats.Request[*pbuser.UserLookupRequest, *pbuser.User](ctx, conn, subject, request, expected); err != nil {
+	if err = gotelnats.Request[*pbuser.UserLookupRequest, *pbuser.LookupResponse](ctx, conn, subject, request, expected); err != nil {
 		return "", err
 	}
 
