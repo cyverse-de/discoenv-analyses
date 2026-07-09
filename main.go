@@ -14,7 +14,6 @@ import (
 	"github.com/cyverse-de/configurate"
 	"github.com/cyverse-de/go-mod/logging"
 	"github.com/cyverse-de/go-mod/otelutils"
-	"github.com/cyverse-de/go-mod/protobufjson"
 	"github.com/nats-io/nats.go"
 	"github.com/sirupsen/logrus"
 	"github.com/spf13/viper"
@@ -58,10 +57,10 @@ func main() {
 	defer shutdown()
 
 	// Use this client instead of the default client from the http package.
-	httpClient := http.Client{Transport: otelhttp.NewTransport(http.DefaultTransport)}
-
-	// Register the encoder that will decode the incoming protocol buffers messages.
-	nats.RegisterEncoder("protojson", &protobufjson.Codec{})
+	httpClient := http.Client{
+		Timeout:   30 * time.Second,
+		Transport: otelhttp.NewTransport(http.DefaultTransport),
+	}
 
 	config, err = configurate.Init(*configPath)
 	if err != nil {
@@ -100,12 +99,13 @@ func main() {
 		log.Fatal(err)
 	}
 
-	// Ensure that the messages are automatically decoded from protobuf JSON
-	conn, err := nats.NewEncodedConn(nc, "protojson")
+	//nolint:staticcheck // EncodedConn retirement is a planned follow-up to the protobuf removal
+	conn, err := nats.NewEncodedConn(nc, nats.JSON_ENCODER)
 	if err != nil {
 		log.Fatal(err)
 	}
 
+	//nolint:staticcheck // EncodedConn retirement is a planned follow-up to the protobuf removal
 	if _, err = conn.QueueSubscribe(*natsSubject, *natsQueue, getHandler(conn, &httpClient, appsBaseURL, *usersSubject)); err != nil {
 		log.Fatal(err)
 	}
